@@ -38,9 +38,13 @@ EXPLICIT_PURPOSE = re.compile(
     r"\b(?:app(?:lication)?|platform|website|system)\b",
     re.I,
 )
-DOMAIN_WORDS = re.compile(
-    r"\b(?:bookings?|appointments?|reservations?|inventory|skus?|stock|time slots?|warehouses?)\b", re.I,
-)
+DOMAIN_WORDS = {
+    "booking": re.compile(
+        r"\b(?:bookings?|appointments?|reservations?|time slots?|schedules?|timetables?|"
+        r"time tables?|reschedul\w*|availability|available)\b", re.I,
+    ),
+    "inventory": re.compile(r"\b(?:inventory|products?|skus?|stock|warehouses?)\b", re.I),
+}
 EXCLUDED_FEATURES = (
     (re.compile(r"\b(?:whatsapp|telegram|twilio|sms|messaging gateway)\b", re.I), "External messaging"),
     (re.compile(r"\b(?:payment(?:s| gateway)?|stripe|paypal|checkout)\b", re.I), "Payments"),
@@ -60,8 +64,13 @@ def scope_error(kind, brief):
         named = "inventory" if explicit.group(1).casefold() in {"inventory", "stock management"} else "booking"
         if named != kind:
             return f"This brief describes a {named.title()} application. Select {named.title()} or revise the brief."
-    elif EXPLICIT_PURPOSE.match(brief) and not DOMAIN_WORDS.search(brief):
-        return f"Add the {kind.title()} workflow to your brief so the generator can identify what the app should do."
+    elif EXPLICIT_PURPOSE.match(brief) and not DOMAIN_WORDS[kind].search(brief):
+        if kind == "booking":
+            return (
+                "Describe what people can book or change, or when something is available—for example, "
+                "appointments, rooms, or class times."
+            )
+        return "Describe which products or stock quantities the app should track."
     return None
 
 
