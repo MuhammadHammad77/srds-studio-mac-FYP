@@ -17,7 +17,11 @@ The optional enhancement key goes in the `.env` file created during setup. For *
 
 ## Run locally on Windows
 
-Use Python 3.12 and a supported Node.js version for Vite 7.
+Install Python 3.12 or newer and Node.js with npm. Then double-click `run.bat` in the project folder. On first run, it installs the dependencies, builds the workspace, starts the server, and opens SRDS Studio in your browser at [http://127.0.0.1:8080](http://127.0.0.1:8080). Keep the **SRDS Studio Server** window open while using the app. Press Control+C in that window to stop it.
+
+The launcher creates `.env` from `.env.example` if needed. Add your optional enhancement key to `.env` before using **Enhance**.
+
+To start the development servers manually instead:
 
 ```powershell
 python -m venv .venv
@@ -25,7 +29,7 @@ python -m venv .venv
 npm.cmd ci
 ```
 
-Open two terminals in this folder.
+Open two terminals in this folder and run:
 
 ```powershell
 .venv/Scripts/python.exe -m uvicorn server:app --host 127.0.0.1 --port 8000
