@@ -13,7 +13,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field, StringConstraints
 
-from requirements_agent import LocalRequirements
+from requirements_agent import KEEP_ASSUMPTION, LocalRequirements
 from architect_agent import build_architecture
 from groq_enhancer import Enhancement, GroqError, Line, enhance_brief
 from agreement import SAMPLE_COUNT, THRESHOLD, compare, sample_agreement
@@ -120,7 +120,7 @@ def assess(requirement, candidate, round_number):
     options = list(dict.fromkeys(candidate.get("options", [])))
     if needs_answer and len(options) < 2:
         options = list(dict.fromkeys([
-            *options, "Use the proposed behavior as written.", "Keep this decision open for review.",
+            *options, "Keep the wording as it is.", "Decide this later.",
         ]))
     return {
         **requirement,
@@ -130,7 +130,7 @@ def assess(requirement, candidate, round_number):
         "status": "needs_clarification" if needs_answer else (
             "assumed" if ambiguous or candidate.get("assume") else "ready"
         ),
-        "question": candidate.get("question") or "What should SRDS require for this item?",
+        "question": candidate.get("question") or "What should happen for this requirement?",
         "options": options,
     }
 
@@ -144,8 +144,8 @@ def apply_agreement(requirements, samples):
         if sum(votes) / len(votes) < THRESHOLD and row["status"] == "ready":
             row.update(
                 status="needs_clarification",
-                question="The interpretations disagree on this requirement. What behavior should the app implement?",
-                options=["Keep the wording and mark it as an assumption.", "Remove this requirement."],
+                question="People understood this requirement in different ways. What should the app do?",
+                options=[KEEP_ASSUMPTION, "Remove this requirement."],
             )
     return {
         "samples": len(samples),

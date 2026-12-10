@@ -18,6 +18,34 @@ CONTEXT = re.compile(
     r"^(?:build|create|make|design|develop|i (?:need|want)|we (?:need|want))\b.*\b(?:app|application|system|tool|platform)\b",
     re.IGNORECASE,
 )
+KEEP_ASSUMPTION = "Leave this as an assumption for now."
+
+
+def clarification_question(text, phrase):
+    term = re.sub(r"[^a-z]+", " ", phrase.casefold()).strip()
+    if term == "low stock" or term == "stock is low":
+        if re.search(r"\b(?:notify|alert)\b", text, re.I):
+            return "At what quantity should the app alert staff?"
+        return "At what quantity should the app show a low-stock warning?"
+    if term == "last minute":
+        if re.search(r"\b(?:cancel|reschedul)\w*\b", text, re.I):
+            return "How many hours before the appointment can someone still cancel or reschedule?"
+        return "How much notice should the app give before this happens?"
+    if term in {"as needed", "when appropriate", "sometimes"}:
+        return "When should the app do this?"
+    if term == "user friendly":
+        return "What should the app make easier for people to do?"
+    if term == "if possible":
+        return "Should the app do this whenever it can, or skip it?"
+    if term == "quickly":
+        return "How soon should the app do this?"
+    if term == "soon":
+        return "By when should the app do this?"
+    if term == "reasonable":
+        return "What limit should the app use?"
+    if term == "etc":
+        return "What else should the app include?"
+    return f'What should “{phrase}” mean for your app?'
 
 
 def normalize(text):
@@ -45,9 +73,9 @@ def candidate(key, text):
         "text": text,
         "category": category(text),
         "ambiguous": bool(ambiguous),
-        "question": f'What exact rule or threshold should replace “{ambiguous.group()}”?' if ambiguous else None,
+        "question": clarification_question(text, ambiguous.group()) if ambiguous else None,
         "options": [
-            "Keep the wording and mark it as an assumption.",
+            KEEP_ASSUMPTION,
             "Remove this requirement.",
         ] if ambiguous else [],
     }
@@ -78,7 +106,7 @@ class LocalRequirements:
         if previous is not None:
             if answer == "Remove this requirement.":
                 return [{"omit": True}]
-            if answer == "Keep the wording and mark it as an assumption.":
+            if answer == KEEP_ASSUMPTION:
                 return [{**candidate(previous["key"], previous["text"]), "assume": True}]
             clarified = candidate(previous["key"], normalize(answer))
             return [{**clarified, "category": previous["category"],

@@ -68,7 +68,8 @@ Deliver a reviewable requirements handoff:
   and terminology. Rewrite in concise plain language as one observable capability per sentence.
   State only in-scope intent. Do not insert optional features or decide what the client did not specify.
 - questions: ask at most five focused questions about unresolved decisions that affect behavior,
-  validation, permissions, or data. Ask one decision per question. Skip settled or excluded topics.
+  validation, permissions, or data. Use everyday, non-technical language for a client. Ask one
+  decision per question, avoid acronyms, and skip settled or excluded topics.
 - features: suggest up to six distinct, feasible capabilities directly relevant to this brief.
   Keep suggestions separate from the rewrite. Use an actor and observable behavior in each requirement,
   explain why it matters in this project, and give a measurable Given/When/Then acceptance criterion.
