@@ -27,7 +27,7 @@ Kind = Literal["booking", "inventory"]
 LOCAL_ORIGINS = {
     f"http://{host}:{port}"
     for host in ("localhost", "127.0.0.1")
-    for port in (5173, 8000)
+    for port in (5173, 8000, 8080)
 }
 
 
